@@ -24,25 +24,27 @@ services:
     networks:
       - redis_network
       - dbnetwork
-    
-  notification_service:
+
+  setting_service:
     build:
-      context: ./services/notification
+      context: ./services/setting
       dockerfile: Dockerfile
     command: uvicorn app.asgi:application --host 0.0.0.0 --port 8000 --reload --log-level info
     volumes:
       - ./app:/usr/src/service/app
       - ./core:/usr/src/service/core
-      - ./services/notification/apis:/usr/src/service/apis
+      - ./services/setting/apis:/usr/src/service/apis
       - static_volume:/usr/src/service/static
       - media_volume:/usr/src/service/media
-      - ./services/notification/pyproject.toml:/usr/src/service/pyproject.toml
-      - ./services/notification/poetry.lock:/usr/src/service/poetry.lock
+      - ./services/setting/pyproject.toml:/usr/src/service/pyproject.toml
+      - ./services/setting/poetry.lock:/usr/src/service/poetry.lock
     ports:
-      - 9012:8000
+      - 9002:8000
     depends_on:
-      - db
       - redis
+      - db
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
     networks:
       - redis_network
       - dbnetwork
@@ -71,7 +73,7 @@ services:
   redis:
     image: "redis:latest"
     ports:
-      - 6379:6379
+      - 6385:6379
     networks:
       - redis_network
 
@@ -125,7 +127,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data/
     ports:
-      - 5434:5432
+      - 5436:5432
     environment:
       - POSTGRES_USER=${DB_USER}
       - POSTGRES_PASSWORD=${DB_PASSWORD}

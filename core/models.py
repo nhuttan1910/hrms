@@ -8,12 +8,22 @@ from .managers import DeletedUserManager, GlobalUserManager, SoftDeleteUserManag
 
 from core.constant import USER_DEFAULT_SYSTEM, NotificationTypeEnum
 
+class Role(TimeStampedModel, SoftDeleteModel):
+    name = models.CharField(max_length=255, unique=True, null = True)
+    code = models.CharField(max_length=100, unique=True, null = True)
+    description = models.TextField(blank=True, null=True)
+    is_active = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "roles"
+
+    def __str__(self):
+        return self.name
+
 class User(AbstractBaseUser, TimeStampedModel, SoftDeleteModel):
     username = models.CharField(unique=True, null=True, max_length=255)
-    first_name = models.CharField(max_length=255, null=True)
-    last_name = models.CharField(max_length=255, null=True)
     is_active = models.BooleanField(default=True)
-    role = models.IntegerField(default=1)
+    role = models.ForeignKey(Role, null=True, blank=True, on_delete=models.SET_NULL)
     avatar = models.ImageField(
         upload_to="avatar/",
         blank=True,
@@ -31,7 +41,6 @@ class User(AbstractBaseUser, TimeStampedModel, SoftDeleteModel):
     deleted_objects = DeletedUserManager()
 
     USERNAME_FIELD = "username"
-    REQUIRED_FIELDS = ["first_name", "last_name", "role", "password"]
 
     token_version = models.UUIDField(default=uuid.uuid4)
 
@@ -61,20 +70,3 @@ class User(AbstractBaseUser, TimeStampedModel, SoftDeleteModel):
     def is_token_version_valid(self, token_version: str) -> bool:
         return bool(self.get_new_token_version() == token_version)
 
-
-class Notification(TimeStampedModel):
-    user = models.ForeignKey(
-        User, on_delete=models.SET_DEFAULT, default=USER_DEFAULT_SYSTEM, null=True
-    )
-    notify_type = models.IntegerField(
-        default=NotificationTypeEnum.SYSTEM_NOTIFICATION.value
-    )
-    data = models.JSONField(null=True, blank=True)
-    is_read = models.BooleanField(default=False)
-
-    def __str__(self):
-        return f"Notification for {self.user.full_name} - {self.notify_type}"
-
-    class Meta:
-        db_table = "notifications"
-        ordering = ["-created"]

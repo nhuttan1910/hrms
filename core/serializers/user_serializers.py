@@ -13,20 +13,6 @@ from core.utils import validate_max_length
 
 
 class UserSerializer(serializers.ModelSerializer):
-    first_name = serializers.CharField(
-        required=True,
-        error_messages={
-            "required": "Please enter your firstname!",
-            "blank": "Firstname cannot be empty!",
-        },
-    )
-    last_name = serializers.CharField(
-        required=True,
-        error_messages={
-            "required": "Please enter your lastname!",
-            "blank": "Lastname cannot be empty!",
-        },
-    )
     username = serializers.CharField(
         required=True,
         error_messages={

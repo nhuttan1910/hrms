@@ -11,24 +11,19 @@ from core.jwt import MyTokenObtainPairSerializer
 
 from core.serializers.user_serializers import (
     RefreshTokenSerializer,
-    RegisterUserSerializer,
+    UserSerializer,
+    CreateUserSerializer,
     UserLoginSerializer,
     UserSerializerWithToken,
 )
 from core.utils import global_response_errors
 
-from .documents import (
-    login_user_document,
-    refresh_token_document,
-    register_user_document,
-)
-
+from .documents import *
 
 class AuthenViewSet(viewsets.ViewSet):
-    @extend_schema(**register_user_document)
     @action(detail=False, methods=["post"], url_path="register")
     def create_user(self, request):
-        serializer = RegisterUserSerializer(data=request.data)
+        serializer = CreateUserSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
 
@@ -41,7 +36,6 @@ class AuthenViewSet(viewsets.ViewSet):
             )
 
         return global_response_errors(serializer.errors)
-
 
     @extend_schema(**login_user_document)
     @action(methods=["post"], detail=False, url_path="login")
@@ -98,10 +92,8 @@ class AuthenViewSet(viewsets.ViewSet):
             raise AuthenticationFailed(f"{str(e)}!")
 
 
-
 # refresh token view
 class CustomTokenRefreshView(TokenRefreshView):
-    @extend_schema(**refresh_token_document)
     def post(self, request, *args, **kwargs):
         serializer = RefreshTokenSerializer(data=request.data)
         if serializer.is_valid():

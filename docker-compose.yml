@@ -48,6 +48,54 @@ services:
     networks:
       - redis_network
       - dbnetwork
+
+  organization_service:
+    build:
+      context: ./services/organization_unit
+      dockerfile: Dockerfile
+    command: uvicorn app.asgi:application --host 0.0.0.0 --port 8000 --reload --log-level info
+    volumes:
+      - ./app:/usr/src/service/app
+      - ./core:/usr/src/service/core
+      - ./services/organization_unit/apis:/usr/src/service/apis
+      - static_volume:/usr/src/service/static
+      - media_volume:/usr/src/service/media
+      - ./services/organization_unit/pyproject.toml:/usr/src/service/pyproject.toml
+      - ./services/organization_unit/poetry.lock:/usr/src/service/poetry.lock
+    ports:
+      - 9003:8000
+    depends_on:
+      - redis
+      - db
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    networks:
+      - redis_network
+      - dbnetwork
+
+  employee_service:
+    build:
+      context: ./services/employee
+      dockerfile: Dockerfile
+    command: uvicorn app.asgi:application --host 0.0.0.0 --port 8000 --reload --log-level info
+    volumes:
+      - ./app:/usr/src/service/app
+      - ./core:/usr/src/service/core
+      - ./services/employee/apis:/usr/src/service/apis
+      - static_volume:/usr/src/service/static
+      - media_volume:/usr/src/service/media
+      - ./services/employee/pyproject.toml:/usr/src/service/pyproject.toml
+      - ./services/employee/poetry.lock:/usr/src/service/poetry.lock
+    ports:
+      - 9004:8000
+    depends_on:
+      - redis
+      - db
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    networks:
+      - redis_network
+      - dbnetwork
   
   apschedule:
     build:

@@ -8,46 +8,21 @@ from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.settings import api_settings
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from core.models import User
+from core.models import User, Role
 from core.utils import validate_max_length
-
+from core.serializers.role_serializers import RoleSerializer
 
 class UserSerializer(serializers.ModelSerializer):
-    username = serializers.CharField(
-        required=True,
-        error_messages={
-            "required": "Please enter your username address!",
-            "invalid": "Enter a valid username address!",
-            "blank": "Username cannot be empty!",
-        },
-    )
-    password = serializers.CharField(
-        required=True,
-        write_only=True,
-        error_messages={
-            "required": "Please enter your password!",
-            "blank": "Password cannot be empty!",
-        },
-    )
-    role = serializers.IntegerField(default=1)
-
+    role = RoleSerializer(read_only=True)
     class Meta:
         model = User
         fields = [
             "id",
             "username",
-            "password",
-            "first_name",
-            "last_name",
             "role",
             "avatar",
-            "full_name",
             "status",
         ]
-        extra_kwargs = {"password": {"write_only": True}}
-
-        def get_full_name(self, obj):
-            return obj.full_name
 
     def to_representation(self, instance):
         representation = super().to_representation(instance)
@@ -58,21 +33,7 @@ class UserSerializer(serializers.ModelSerializer):
         return representation
 
 
-class RegisterUserSerializer(serializers.Serializer):
-    first_name = serializers.CharField(
-        required=True,
-        error_messages={
-            "required": "Please enter your firstname!",
-            "blank": "Firstname cannot be empty!",
-        },
-    )
-    last_name = serializers.CharField(
-        required=True,
-        error_messages={
-            "required": "Please enter your lastname!",
-            "blank": "Lastname cannot be empty!",
-        },
-    )
+class CreateUserSerializer(serializers.Serializer):
     username = serializers.CharField(
         required=True,
         error_messages={
@@ -89,7 +50,13 @@ class RegisterUserSerializer(serializers.Serializer):
             "blank": "Password cannot be empty!",
         },
     )
-    role = serializers.IntegerField(default=1)
+    role = serializers.IntegerField(
+        required=True,
+        error_messages={
+            "required": "Please enter role id!",
+            "invalid": "Enter a valid role id!",
+        },
+    )
 
     class Meta:
         model = User
@@ -97,20 +64,15 @@ class RegisterUserSerializer(serializers.Serializer):
             "id",
             "username",
             "password",
-            "first_name",
-            "last_name",
             "role",
             "avatar",
-            "full_name",
             "status",
         ]
         extra_kwargs = {"password": {"write_only": True}}
 
-        def get_full_name(self, obj):
-            return obj.full_name
-
     def validate(self, data):
-        char_fields = ["first_name", "last_name", "password"]
+        role_id = data.get("role")
+        char_fields = ["password"]
         for field in char_fields:
             if field in data:
                 validate_max_length(
@@ -118,6 +80,13 @@ class RegisterUserSerializer(serializers.Serializer):
                     self.Meta.model._meta.get_field(field).max_length,
                     field.capitalize(),
                 )
+        if role_id:
+            try:
+                role = Role.objects.get(id=role_id)
+                data["role"] = role
+            except Role.DoesNotExist:
+                raise serializers.ValidationError("Role does not exist!")
+            
         return data
 
     def validate_username(self, value):

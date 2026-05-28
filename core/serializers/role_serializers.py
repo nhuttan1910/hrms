@@ -9,7 +9,7 @@ class RoleSerializer(serializers.ModelSerializer):
 
 class CreateRoleSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=255, required=True)
-    description = serializers.TextField(required=False)
+    description = serializers.CharField(required=False)
 
     def validate_name(self, value):
         if Role.objects.filter(name=value).exists():
@@ -22,7 +22,7 @@ class CreateRoleSerializer(serializers.Serializer):
 class UpdateRoleSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=255, required=False)
     code = serializers.CharField(max_length=100, required=False)
-    description = serializers.TextField(required=False)
+    description = serializers.CharField(required=False)
 
     def validate_name(self, value):
         if Role.objects.filter(name=value).exclude(id=self.instance.id).exists():

@@ -3,7 +3,7 @@ from rest_framework.exceptions import NotFound
 
 from core.serializers.user_serializers import (
     RefreshTokenSerializer,
-    RegisterUserSerializer,
+    CreateUserSerializer,
     UserLoginSerializer,
     UserSerializer,
     UserSerializerWithToken,
@@ -12,7 +12,7 @@ from core.serializers.user_serializers import (
 register_user_document = {
     "summary": "Create new user.",
     "description": "Receive input information and create a new user. Return a success message upon successful user creation; otherwise, return an error message.",
-    "request": RegisterUserSerializer,
+    "request": CreateUserSerializer,
     "responses": {
         201: UserSerializer,
         400: UserSerializer.errors,
